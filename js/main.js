@@ -230,10 +230,10 @@
   }
 
   function initReveal() {
-    var groups = $('[data-stagger]');
+    var groups = $$('[data-stagger]');
 
     if (!('IntersectionObserver' in window)) {
-      $('.reveal').forEach(function (el) { el.classList.add('in-view'); });
+      $$('.reveal').forEach(function (el) { el.classList.add('in-view'); });
       groups.forEach(function (group) { group.classList.add('in-view'); });
       return;
     }
@@ -253,7 +253,7 @@
       });
     }, { threshold: 0.1, rootMargin: '0px 0px -56px 0px' });
 
-    $('.reveal, [data-stagger]').forEach(function (el) { io.observe(el); });
+    $$('.reveal, [data-stagger]').forEach(function (el) { io.observe(el); });
   }
 
   /* ---------------- monogram 3D tilt ---------------- */
