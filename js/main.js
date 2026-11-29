@@ -10,6 +10,8 @@
   var LANG_KEY = 'ia.lang';
   var THEME_KEY = 'ia.theme';
   var html = document.documentElement;
+  /* Enables motion-only styles; without JavaScript, content remains visible. */
+  html.classList.add('motion-ready');
 
   var state = {
     lang: html.lang === 'en' ? 'en' : 'fa',
@@ -201,18 +203,46 @@
   }
 
   /* ---------------- reveal animations ---------------- */
+  function initScrollProgress() {
+    var root = document.documentElement;
+    var scheduled = false;
+
+    function updateProgress() {
+      var pageHeight = Math.max(
+        document.body ? document.body.scrollHeight : 0,
+        root.scrollHeight
+      );
+      var scrollable = Math.max(1, pageHeight - window.innerHeight);
+      var progress = Math.max(0, Math.min(1, window.scrollY / scrollable));
+      root.style.setProperty('--scroll-progress', progress.toFixed(4));
+      scheduled = false;
+    }
+
+    function scheduleUpdate() {
+      if (scheduled) { return; }
+      scheduled = true;
+      window.requestAnimationFrame(updateProgress);
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    updateProgress();
+  }
+
   function initReveal() {
+    var groups = $('[data-stagger]');
     if (!('IntersectionObserver' in window)) {
-      $$('.reveal').forEach(function (el) { el.classList.add('in-view'); });
-      $$('[data-stagger]').forEach(function (g) { g.classList.add('in-view'); });
+      $('.reveal').forEach(function (el) { el.classList.add('in-view'); });
+      groups.forEach(function (group) { group.classList.add('in-view'); });
       return;
     }
-    $$('[data-stagger]').forEach(function (group) {
-      var children = Array.prototype.slice.call(group.children);
-      children.forEach(function (child, i) {
-        child.style.setProperty('--d', (i * 70) + 'ms');
+
+    groups.forEach(function (group) {
+      Array.prototype.slice.call(group.children).forEach(function (child, i) {
+        child.style.setProperty('--d', Math.min(i * 65, 520) + 'ms');
       });
     });
+
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -220,8 +250,9 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    $$('.reveal, [data-stagger]').forEach(function (el) { io.observe(el); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -56px 0px' });
+
+    $('.reveal, [data-stagger]').forEach(function (el) { io.observe(el); });
   }
 
   /* ---------------- monogram 3D tilt ---------------- */
@@ -324,6 +355,7 @@
     }
 
     applyI18n();
+    initScrollProgress();
     initNav();
     initReveal();
     initTilt();
