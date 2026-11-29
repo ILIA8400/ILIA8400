@@ -231,6 +231,7 @@
 
   function initReveal() {
     var groups = $('[data-stagger]');
+
     if (!('IntersectionObserver' in window)) {
       $('.reveal').forEach(function (el) { el.classList.add('in-view'); });
       groups.forEach(function (group) { group.classList.add('in-view'); });
