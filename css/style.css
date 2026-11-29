@@ -914,21 +914,23 @@ a.contact-value:hover { color: var(--accent-ink); }
 .toast .icon { width: 17px; height: 17px; color: var(--accent-ink); }
 
 /* ---------- Reveal animations ---------- */
-.reveal {
+.motion-ready .reveal {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition: opacity 0.72s cubic-bezier(0.2, 0.7, 0.2, 1),
+              transform 0.72s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: opacity, transform;
 }
-.reveal.in-view { opacity: 1; transform: none; }
+.motion-ready .reveal.in-view { opacity: 1; transform: none; }
 
-.reveal-child { opacity: 0; }
-[data-stagger].in-view .reveal-child {
-  animation: rise 0.6s ease both;
+.motion-ready .reveal-child { opacity: 0; }
+.motion-ready [data-stagger].in-view .reveal-child {
+  animation: rise 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--d, 0s);
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 /* ---------- Responsive ---------- */
@@ -1073,4 +1075,192 @@ a.contact-value:hover { color: var(--accent-ink); }
 .edu-course-link:focus-visible {
   color: var(--accent-ink);
   text-decoration-color: currentColor;
+}
+
+
+/* ---------- Motion polish ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--accent), var(--accent-ink), var(--accent));
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+  box-shadow: 0 0 12px var(--glow-shadow);
+}
+html[dir="rtl"] body::before { transform-origin: right center; }
+
+.hero-bg::before,
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--hero-glow), transparent 70%);
+  filter: blur(18px);
+  will-change: transform;
+}
+.hero-bg::before {
+  width: min(52vw, 560px);
+  aspect-ratio: 1;
+  top: -16%;
+  inset-inline-end: 3%;
+}
+.hero-bg::after {
+  width: min(38vw, 410px);
+  aspect-ratio: 1;
+  bottom: -20%;
+  inset-inline-start: 8%;
+  opacity: 0.7;
+}
+
+.brand-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.section-head .section-rule {
+  transform-origin: left center;
+}
+html[dir="rtl"] .section-head .section-rule {
+  transform-origin: right center;
+}
+.motion-ready .section-head.in-view .section-rule {
+  animation: rule-grow 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill-card {
+    transition: transform 0.28s ease, border-color 0.28s ease,
+                box-shadow 0.28s ease, background-color 0.35s ease;
+  }
+  .skill-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-1);
+  }
+  .skill-ico {
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+                box-shadow 0.3s ease;
+  }
+  .skill-card:hover .skill-ico {
+    transform: rotate(-6deg) scale(1.06);
+    box-shadow: 0 7px 18px var(--glow-shadow);
+  }
+  .project-ico {
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+                box-shadow 0.3s ease;
+  }
+  .project:hover .project-ico {
+    transform: rotate(-6deg) scale(1.07);
+    box-shadow: 0 7px 18px var(--glow-shadow);
+  }
+  .chip {
+    transition: transform 0.2s ease, border-color 0.2s ease,
+                color 0.2s ease, background-color 0.2s ease;
+  }
+  .chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .contact-card {
+    transition: transform 0.25s ease, border-color 0.25s ease,
+                box-shadow 0.25s ease, background-color 0.35s ease;
+  }
+  .contact-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-1);
+  }
+  .contact-ico {
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .contact-card:hover .contact-ico { transform: scale(1.06) rotate(-4deg); }
+  .learn-item {
+    transition: transform 0.22s ease, border-color 0.22s ease,
+                color 0.22s ease, background-color 0.22s ease;
+  }
+  .learn-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > .hero-name,
+  .hero-copy > .hero-title,
+  .hero-copy > .hero-intro,
+  .hero-copy > .hero-actions,
+  .hero-copy > .hero-meta {
+    animation: hero-enter 0.78s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-copy > .hero-name { animation-delay: 0.08s; }
+  .hero-copy > .hero-title { animation-delay: 0.17s; }
+  .hero-copy > .hero-intro { animation-delay: 0.26s; }
+  .hero-copy > .hero-actions { animation-delay: 0.35s; }
+  .hero-copy > .hero-meta { animation-delay: 0.44s; }
+  .hero-art {
+    animation: hero-art-enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+  }
+  .hero-bg::before { animation: ambient-drift-one 18s ease-in-out infinite alternate; }
+  .hero-bg::after { animation: ambient-drift-two 22s ease-in-out infinite alternate; }
+  .brand-dot::after { animation: brand-pulse 2.8s ease-out infinite; }
+}
+
+@keyframes hero-enter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes hero-art-enter {
+  from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ambient-drift-one {
+  from { transform: translate3d(0, 0, 0) scale(0.96); }
+  to { transform: translate3d(-30px, 24px, 0) scale(1.06); }
+}
+@keyframes ambient-drift-two {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(28px, -20px, 0) scale(0.94); }
+}
+@keyframes rule-grow {
+  from { opacity: 0.25; transform: scaleX(0); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes brand-pulse {
+  0% { transform: scale(0.75); opacity: 0.6; }
+  80%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { box-shadow: none; }
+  .hero-copy > *, .hero-art, .hero-bg::before, .hero-bg::after,
+  .brand-dot::after, .section-head .section-rule {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .skill-card, .contact-card, .learn-item, .skill-ico,
+  .project-ico, .chip {
+    transition: none !important;
+  }
+}
+
+@media print {
+  body::before { display: none !important; }
+  .hero-copy > *, .hero-art, .section-head .section-rule {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
