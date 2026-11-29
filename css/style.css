@@ -1058,3 +1058,19 @@ a.contact-value:hover { color: var(--accent-ink); }
   .btn:hover, .project:hover, .icon-btn:hover { transform: none; }
   .monogram { transform: none !important; }
 }
+
+
+/* External course reference */
+.edu-course-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+.edu-course-link:hover,
+.edu-course-link:focus-visible {
+  color: var(--accent-ink);
+  text-decoration-color: currentColor;
+}
